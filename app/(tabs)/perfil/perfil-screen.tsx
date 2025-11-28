@@ -1,155 +1,134 @@
 import React, { useEffect, useState } from "react";
-import { View, StyleSheet, Image, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
 
-import Header from "../../header";
-import { ThemedText } from "@/components/ThemedText";
-import { ThemedView } from "@/components/ThemedView";
-
 export default function PerfilScreen() {
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState(null);
+  const [menuVisible, setMenuVisible] = useState(false);
 
   useEffect(() => {
-    async function load() {
-      const saved = await AsyncStorage.getItem("user");
-      if (saved) {
-        setUser(JSON.parse(saved));
-      }
+    async function loadUser() {
+      const stored = await AsyncStorage.getItem("user");
+      if (stored) setUser(JSON.parse(stored));
     }
-    load();
+    loadUser();
   }, []);
 
-  async function logout() {
-    await AsyncStorage.removeItem("token");
-    await AsyncStorage.removeItem("user");
-    router.replace("/login");
-  }
-
   return (
-    <View style={styles.safeArea}>
-      <Header useCustomLogo={true} />
+    <View style={styles.container}>
 
-      <ThemedView style={styles.container}>
-        {/* Avatar */}
-        <View style={styles.avatarContainer}>
-          <Image
-            source={{ uri: "https://i.postimg.cc/TwY5ZfZL/user-Icon.png" }}
-            style={styles.avatar}
-          />
-        </View>
+      {/* ---------- TOPO COM TÍTULO E 3 PONTINHOS ---------- */}
+      <View style={styles.topBar}>
+        <Text style={styles.headerTitle}>Perfil</Text>
 
-        {/* Nome + Email */}
-        {user && (
-          <View style={styles.infoContainer}>
-            <ThemedText style={styles.name}>{user.nome}</ThemedText>
-            <ThemedText style={styles.email}>{user.email}</ThemedText>
-          </View>
-        )}
+        <TouchableOpacity onPress={() => setMenuVisible(!menuVisible)}>
+          <Text style={styles.dots}>⋮</Text>
+        </TouchableOpacity>
+      </View>
 
-        {/* Card */}
-        <View style={styles.card}>
-          <ThemedText style={styles.cardTitle}>Suas informações</ThemedText>
-
-          <ThemedText style={styles.item}>Nome: {user?.nome}</ThemedText>
-          <ThemedText style={styles.item}>Email: {user?.email}</ThemedText>
-          <ThemedText style={styles.item}>Conta: Ativa ✔</ThemedText>
+      {/* ---------- MENU DROPDOWN ---------- */}
+      {menuVisible && (
+        <View style={styles.menuBox}>
+          <TouchableOpacity
+            style={styles.menuItem}
+            onPress={() => {
+              setMenuVisible(false);
+              router.push("/perfil/editar-perfil");
+            }}
+          >
+            <Text style={styles.menuText}>Editar Perfil</Text>
+          </TouchableOpacity>
 
           <TouchableOpacity
-            style={styles.editButton}
-            onPress={() => router.push("/perfil/editar-perfil")}
+            style={styles.menuItem}
+            onPress={async () => {
+              setMenuVisible(false);
+              await AsyncStorage.clear();
+              router.replace("/login");
+            }}
           >
-            <ThemedText style={styles.editText}>Editar Perfil</ThemedText>
+            <Text style={[styles.menuText, { color: "#ff3b30" }]}>
+              Sair da conta
+            </Text>
           </TouchableOpacity>
         </View>
+      )}
 
-        {/* Logout */}
-        <TouchableOpacity style={styles.logoutButton} onPress={logout}>
-          <ThemedText style={styles.logoutText}>Sair da conta</ThemedText>
-        </TouchableOpacity>
-      </ThemedView>
+      {/* ---------- CAIXA DE INFORMAÇÕES ---------- */}
+      <View style={styles.box}>
+        <Text style={styles.title}>Suas informações</Text>
+
+        <Text style={styles.label}>Nome:</Text>
+        <Text style={styles.value}>{user?.nome ?? "Não encontrado"}</Text>
+
+        <Text style={styles.label}>Email:</Text>
+        <Text style={styles.value}>{user?.email ?? "Não encontrado"}</Text>
+
+        <Text style={styles.label}>Conta:</Text>
+        <Text style={styles.value}>Ativa ✔</Text>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-  },
-  container: {
-    flex: 1,
-    padding: 25,
-    alignItems: "center",
-  },
-  avatarContainer: {
-    marginTop: 20,
-    marginBottom: 10,
-  },
-  avatar: {
-    width: 120,
-    height: 120,
-    borderRadius: 100,
-    borderWidth: 4,
-    borderColor: "#2ea9e1",
-  },
-  infoContainer: {
-    alignItems: "center",
-    marginBottom: 20,
-  },
-  name: {
-    fontSize: 26,
-    fontWeight: "bold",
-  },
-  email: {
-    fontSize: 16,
-    opacity: 0.7,
-  },
-  card: {
+  container: { flex: 1, alignItems: "center", backgroundColor: "#fff" },
+
+  /* TOPO */
+  topBar: {
     width: "100%",
-    backgroundColor: "#ffffff",
-    padding: 20,
-    borderRadius: 16,
-    marginBottom: 30,
-    borderWidth: 1,
-    borderColor: "#e2e8f0",
+    paddingHorizontal: 20,
+    paddingTop: 50,
+    paddingBottom: 10,
+    backgroundColor: "#fff",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+
+  headerTitle: { fontSize: 22, fontWeight: "bold" },
+
+  dots: {
+    fontSize: 32,
+    fontWeight: "bold",
+    marginTop: -5,
+  },
+
+  /* DROPDOWN */
+  menuBox: {
+    position: "absolute",
+    top: 95,
+    right: 20,
+    backgroundColor: "#fff",
+    width: 180,
+    borderRadius: 12,
+    paddingVertical: 8,
+    elevation: 8,
     shadowColor: "#000",
-    shadowOpacity: 0.06,
+    shadowOpacity: 0.2,
+    shadowOffset: { width: 0, height: 3 },
     shadowRadius: 6,
-    elevation: 2,
+    borderWidth: 1,
+    borderColor: "#eee",
+    zIndex: 20,
   },
-  cardTitle: {
-    fontSize: 20,
-    fontWeight: "bold",
-    marginBottom: 12,
-    color: "#1e293b",
+
+  menuItem: { paddingVertical: 12, paddingHorizontal: 14 },
+
+  menuText: { fontSize: 16, fontWeight: "500" },
+
+  /* CAIXA DE INFORMAÇÕES */
+  box: {
+    width: "90%",
+    backgroundColor: "#FFF",
+    padding: 20,
+    borderRadius: 18,
+    elevation: 3,
+    marginTop: 20,
   },
-  item: {
-    fontSize: 16,
-    marginVertical: 4,
-    color: "#334155",
-  },
-  editButton: {
-    backgroundColor: "#2ea9e1",
-    padding: 12,
-    borderRadius: 10,
-    marginTop: 16,
-  },
-  editText: {
-    fontSize: 16,
-    textAlign: "center",
-    color: "#fff",
-    fontWeight: "bold",
-  },
-  logoutButton: {
-    width: "100%",
-    backgroundColor: "#e11d48",
-    padding: 14,
-    borderRadius: 10,
-  },
-  logoutText: {
-    color: "#fff",
-    fontSize: 18,
-    fontWeight: "bold",
-    textAlign: "center",
-  },
+
+  title: { fontSize: 22, fontWeight: "bold", marginBottom: 15 },
+  label: { color: "#666", marginTop: 10 },
+  value: { fontSize: 18, fontWeight: "600" },
 });

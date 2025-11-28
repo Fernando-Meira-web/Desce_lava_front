@@ -3,6 +3,7 @@
     "name": "DesceLava",
     "slug": "desce-lava",
     "version": "1.1.0",
+    "sdkVersion": "54.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/logo.png",
     "scheme": "myapp",
@@ -51,6 +52,12 @@
         "projectId": "5ea4d0a3-0570-469d-aca0-7552ca6a3baa"
       }
     },
-    "owner": "fernandoweb"
+    "owner": "fernandoweb",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/5ea4d0a3-0570-469d-aca0-7552ca6a3baa"
+    }
   }
 }

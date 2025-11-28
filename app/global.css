@@ -1,0 +1,5 @@
+/* Remove a barra de breadcrumbs do Expo Router Web */
+nav[aria-label="breadcrumbs"],
+div[data-expo-router-breadcrumbs] {
+  display: none !important;
+}

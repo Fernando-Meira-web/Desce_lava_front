@@ -17,7 +17,7 @@ export default function Header({ logo = "Logo", logoImage, useCustomLogo = false
       <View style={styles.headerContent}>
         {useCustomLogo ? (
           <Image 
-            source={require('../assets/images/desce_lava_logo.png')} 
+            source={require('../assets/images/1.png')} 
             style={styles.logoImage}
             resizeMode="contain"
           />

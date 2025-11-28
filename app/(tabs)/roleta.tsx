@@ -2,7 +2,7 @@ import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import Header from '../header';
+import Header from "../header";
 
 export default function RoletaScreen() {
   return (

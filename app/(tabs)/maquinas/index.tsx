@@ -54,7 +54,7 @@ const MOCK_DATA = {
   ],
 };
 
-// --- Tipagens (para garantir segurança de tipo e clareza) ---
+// --- Tipagens (para garantir segurança de tipo e clareza) 
 type Unidade = {
   readonly id: number;
   readonly nome: string;
@@ -156,7 +156,7 @@ const loadingStyles = StyleSheet.create({
   },
 });
 
-// --- Componente de Estado Vazio (quando não há dados para exibir) ---
+// --- Componente de Estado Vazio (quando não há dados para exibir) 
 type EmptyStateProps = {
   onRefresh: () => void;
 };
@@ -302,7 +302,14 @@ export default function MachinesScreen() {
       ]);
 
       const unitsData: unknown = await unitsResponse.json();
-      const machinesData: unknown = await machinesResponse.json();
+console.log("📌 UNIDADES DATA:", JSON.stringify(unitsData, null, 2));
+
+const machinesData: unknown = await machinesResponse.json();
+console.log("📌 MAQUINAS DATA:", JSON.stringify(machinesData, null, 2));
+
+setUnidades(Array.isArray(unitsData) ? (unitsData as Unidade[]) : []);
+setMaquinas(Array.isArray(machinesData) ? (machinesData as Maquina[]) : []);
+
       
       setUnidades(Array.isArray(unitsData) ? (unitsData as Unidade[]) : []);
       setMaquinas(Array.isArray(machinesData) ? (machinesData as Maquina[]) : []);
@@ -383,7 +390,7 @@ export default function MachinesScreen() {
     setSecondsLeft(30);
   };
 
-  // Estilo dinâmico para o cronômetro
+  // Estilo dinâmico do cronômetro
 
 
 
@@ -441,7 +448,7 @@ export default function MachinesScreen() {
   );
 }
 
-// --- Estilos da Tela (organizados e com variáveis de cor para clareza) ---
+// --- Estilos da Tela (organizados e com variáveis de cor para clareza) 
 const styles = StyleSheet.create({
   // Container principal
   safeArea: {

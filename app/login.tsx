@@ -5,8 +5,13 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
+  Image,
 } from "react-native";
 import { router } from "expo-router";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
+// 🔥 Import para verificar unidade salva
+import { loadSelectedUnit } from "../app/_utils/useSelectedUnit";
 
 export default function LoginScreen() {
   const [email, setEmail] = useState("");
@@ -22,9 +27,8 @@ export default function LoginScreen() {
     }
 
     try {
-      // ⚠️ Troque localhost por IP caso use CELULAR:
-      // http://SEU-IP-AQUI:4000/login
-      const response = await fetch("http://localhost:4000/login", {
+      // 🔥 IP CORRIGIDO AQUI:
+      const response = await fetch("http://192.168.1.24:4000/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -44,10 +48,21 @@ export default function LoginScreen() {
 
       console.log("LOGIN OK:", data);
 
-      // Aqui você pode salvar token se quiser (AsyncStorage)
-      // await AsyncStorage.setItem("token", data.token);
+      // 🔥 SALVAR O USUÁRIO E TOKEN LOCALMENTE
+      await AsyncStorage.setItem("user", JSON.stringify(data.user));
+      await AsyncStorage.setItem("token", data.token);
 
-      router.replace("/(tabs)/maquinas");
+      // 🔥 Verificar se já tem unidade salva
+      const unidadeSalva = await loadSelectedUnit();
+
+      if (!unidadeSalva) {
+        console.log("➡️ Nenhuma unidade salva. Enviando para seleção...");
+        router.replace("/selecionar-unidade");
+      } else {
+        console.log("➡️ Unidade salva encontrada:", unidadeSalva);
+        router.replace("/(tabs)/maquinas");
+      }
+
     } catch (error) {
       console.log("ERRO LOGIN:", error);
       setErro("Erro ao conectar ao servidor");
@@ -56,13 +71,18 @@ export default function LoginScreen() {
 
   return (
     <View style={styles.container}>
+      <Image
+        source={require("../assets/images/1.png")}
+        style={styles.logo}
+        resizeMode="contain"
+      />
+
       <Text style={styles.title}>Entrar</Text>
 
       <TextInput
         style={styles.input}
         placeholder="Email"
-        placeholderTextColor="#999"
-        autoCapitalize="none"
+        placeholderTextColor="#888"
         keyboardType="email-address"
         value={email}
         onChangeText={setEmail}
@@ -71,8 +91,8 @@ export default function LoginScreen() {
       <TextInput
         style={styles.input}
         placeholder="Senha"
-        placeholderTextColor="#999"
         secureTextEntry
+        placeholderTextColor="#888"
         value={senha}
         onChangeText={setSenha}
       />
@@ -86,6 +106,10 @@ export default function LoginScreen() {
       <TouchableOpacity onPress={() => router.push("/cadastro")}>
         <Text style={styles.link}>Criar conta</Text>
       </TouchableOpacity>
+
+      <TouchableOpacity onPress={() => router.push("/recuperar-senha/esqueci-senha")}>
+        <Text style={[styles.link, { marginTop: 15 }]}>Esqueci minha senha</Text>
+      </TouchableOpacity>
     </View>
   );
 }
@@ -96,26 +120,35 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     paddingHorizontal: 25,
     justifyContent: "center",
+    alignItems: "center",
+  },
+  logo: {
+    width: 220,
+    height: 120,
+    marginBottom: 10,
+    marginTop: -50,
   },
   title: {
     fontSize: 32,
     fontWeight: "bold",
     textAlign: "center",
-    marginBottom: 30,
+    marginBottom: 25,
   },
   input: {
+    width: "100%",
     height: 50,
     backgroundColor: "#f1f1f1",
     borderRadius: 8,
     paddingHorizontal: 15,
-    marginBottom: 15,
+    marginBottom: 12,
     fontSize: 16,
   },
   button: {
-    backgroundColor: "#28a745",
+    width: "100%",
+    backgroundColor: "#2ea9e1",
     paddingVertical: 15,
     borderRadius: 8,
-    marginTop: 10,
+    marginTop: 5,
   },
   buttonText: {
     color: "#fff",
@@ -126,12 +159,12 @@ const styles = StyleSheet.create({
   link: {
     color: "#007bff",
     textAlign: "center",
-    marginTop: 20,
+    marginTop: 15,
     fontSize: 16,
   },
   error: {
     color: "red",
-    marginBottom: 10,
+    marginBottom: 8,
     textAlign: "center",
   },
 });

@@ -6,12 +6,10 @@ import { HapticTab } from "@/components/HapticTab";
 import { IconSymbol } from "@/components/ui/IconSymbol";
 import TabBarBackground from "@/components/ui/TabBarBackground";
 
-// Aba desabilitada
 const DisabledTab = ({ children }: any) => (
   <View style={styles.disabledTabContainer}>{children}</View>
 );
 
-// Aba principal (Máquinas)
 const MainTab = ({ children, ...props }: any) => (
   <View style={styles.mainTabContainer}>
     <View style={styles.mainTabBackground}>
@@ -40,35 +38,51 @@ export default function TabLayout() {
       }}
     >
 
-      {/* Roleta */}
+      {/* ----------------------------------- */}
+      {/*      ABA – ROLETAS (DESATIVADA)     */}
+      {/* ----------------------------------- */}
+
       <Tabs.Screen
         name="roleta"
         options={{
-          title: "Roleta",
+          title: "Roleta",      // <- LABEL DA ABA
+          tabBarLabel: "Roleta", // <- IMPORTANTE PARA WEB
           tabBarIcon: ({ color }) => (
-            <IconSymbol name="circle.hexagonpath.fill" size={24} color={color} />
+            <IconSymbol
+              name="circle.hexagonpath.fill"
+              size={24}
+              color={color}
+            />
           ),
           tabBarButton: DisabledTab,
         }}
       />
 
-      {/* MÁQUINAS (aba principal) */}
+      {/* ----------------------------------- */}
+      {/*         ABA – MÁQUINAS             */}
+      {/* ----------------------------------- */}
+
       <Tabs.Screen
         name="maquinas"
         options={{
           title: "Máquinas",
+          tabBarLabel: "Máquinas",
           tabBarIcon: ({ color }) => (
             <IconSymbol name="washer.fill" size={30} color={color} />
           ),
-          tabBarButton: MainTab, // <- OK
+          tabBarButton: MainTab,
         }}
       />
 
-      {/* PERFIL */}
+      {/* ----------------------------------- */}
+      {/*            ABA – PERFIL            */}
+      {/* ----------------------------------- */}
+
       <Tabs.Screen
         name="perfil"
         options={{
           title: "Perfil",
+          tabBarLabel: "Perfil",
           tabBarIcon: ({ color }) => (
             <IconSymbol name="person.fill" size={24} color={color} />
           ),
@@ -80,8 +94,16 @@ export default function TabLayout() {
 }
 
 const styles = StyleSheet.create({
-  disabledTabContainer: { opacity: 0.4, alignItems: "center", justifyContent: "center" },
-  mainTabContainer: { alignItems: "center", justifyContent: "center", marginTop: -15 },
+  disabledTabContainer: {
+    opacity: 0.4,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  mainTabContainer: {
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: -15,
+  },
   mainTabBackground: {
     width: 80,
     height: 80,
@@ -97,5 +119,10 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 8,
   },
-  mainTabButton: { width: 80, height: 80, alignItems: "center", justifyContent: "center" },
+  mainTabButton: {
+    width: 80,
+    height: 80,
+    alignItems: "center",
+    justifyContent: "center",
+  },
 });
